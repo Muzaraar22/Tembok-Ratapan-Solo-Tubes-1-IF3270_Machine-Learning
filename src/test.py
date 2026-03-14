@@ -13,6 +13,6 @@ model.add(Sigmoid())
 
 loss = BinaryCrossEntropy()
 
-# opt = GradientDescent(model.parameters(), lr=0.01)
+opt = GradientDescent(model.parameters(), lr=0.01)
 
-# train(model, X_train, y_train, loss, opt, epochs=100)
+train(model, X_train, y_train, loss, opt, epochs=100)
