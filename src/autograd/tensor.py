@@ -1,5 +1,18 @@
 import numpy as np
 
+
+def _sum_to_shape(grad, shape):
+    """Reduce grad so it matches original tensor shape after broadcasting."""
+    while len(grad.shape) > len(shape):
+        grad = grad.sum(axis=0)
+
+    for axis, dim in enumerate(shape):
+        if dim == 1 and grad.shape[axis] != 1:
+            grad = grad.sum(axis=axis, keepdims=True)
+
+    return grad
+
+
 class Tensor:
 
     def __init__(self, data, _children=(), _op=""):
@@ -15,8 +28,8 @@ class Tensor:
         out = Tensor(self.data + other.data, (self, other), "+")
 
         def _backward():
-            self.grad += out.grad
-            other.grad += out.grad
+            self.grad += _sum_to_shape(out.grad, self.data.shape)
+            other.grad += _sum_to_shape(out.grad, other.data.shape)
 
         out._backward = _backward
         return out
@@ -38,8 +51,8 @@ class Tensor:
         out = Tensor(self.data * other.data, (self, other), "*")
 
         def _backward():
-            self.grad += other.data * out.grad
-            other.grad += self.data * out.grad
+            self.grad += _sum_to_shape(other.data * out.grad, self.data.shape)
+            other.grad += _sum_to_shape(self.data * out.grad, other.data.shape)
 
         out._backward = _backward
         return out
