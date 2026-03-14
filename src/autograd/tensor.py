@@ -2,7 +2,6 @@ import numpy as np
 
 
 def _sum_to_shape(grad, shape):
-    """Reduce grad so it matches original tensor shape after broadcasting."""
     while len(grad.shape) > len(shape):
         grad = grad.sum(axis=0)
 
