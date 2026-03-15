@@ -1,23 +1,22 @@
-import numpy as np
+from src.micrograd.node import Node
+from src.micrograd.models import Sequential
+from src.micrograd.layers import Dense
+from src.micrograd.activations import Tanh, Sigmoid
+from src.micrograd.losses import MeanSquaredError
+from src.micrograd.optimizers import SGD
 
-from src.models import Sequential
-from src.layers import Dense
-from src.activations import Tanh, Sigmoid
-from src.losses import MeanSquaredError
-from src.optimizers import SGD
-
-X = np.array([
+X = [
     [0, 0],
     [0, 1],
     [1, 0],
     [1, 1]
-])
-y = np.array([
+]
+y = [
     [0],
     [1],
     [1],
     [0]
-])
+]
 
 model = Sequential()
 model.add(Dense(input_size=2, output_size=4))
@@ -33,9 +32,9 @@ print("Start training")
 model.fit(X, y, epochs=5000)
 
 print("Result")
-predictions = model.forward(X)
-
 for i in range(len(X)):
-    pred_val = predictions[i][0]
+    x_nodes = [Node(v) for v in X[i]]
+    pred = model.forward(x_nodes)
+    pred_val = pred[0].value
     target_val = y[i][0]
     print(f"Input: {X[i]} | Target: {target_val} | Prediction: {pred_val:.4f}")

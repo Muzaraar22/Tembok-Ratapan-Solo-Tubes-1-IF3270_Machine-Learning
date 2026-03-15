@@ -3,7 +3,7 @@ from .layers import Layer
 
 #btw di bawah ini sblm panggil forward, inputnya itu dari forward Dense (Net)
 #backward di sini adalah dL/dNet Outputnya. dan derivative yang dimaksud itu dOut/dNet
-class Linear(Layer): # f(x) = x
+class Linear(Layer):
     def __init__(self):
         super().__init__()
 
@@ -62,5 +62,5 @@ class Softmax(Layer):
         
     def backward(self, d_out: np.ndarray) -> np.ndarray:
         sum_term = np.sum(self.out * d_out, axis=-1, keepdims=True)
-        d_input = self.out * (d_out - sum_term)
-        return d_input
+        derivative = self.out * (d_out - sum_term)
+        return derivative
