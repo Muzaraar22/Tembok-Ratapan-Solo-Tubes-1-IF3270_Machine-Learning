@@ -3,7 +3,7 @@ import pandas as pd
 
 
 def _to_binary_target(series):
-    if series.dtype == object:
+    if series.dtype == object or pd.api.types.is_string_dtype(series):
         return (series.astype(str).str.strip().str.lower() == "placed").astype(float)
 
     unique_values = set(pd.Series(series).dropna().unique().tolist())

@@ -101,3 +101,61 @@ def collect_weight_grad_stats(model):
             )
 
     return stats
+
+
+def run_model_experiment(
+    X_train,
+    y_train,
+    X_val,
+    y_val,
+    X_test,
+    y_test,
+    hidden_layers,
+    hidden_activation="relu",
+    lr=0.01,
+    epochs=100,
+    init="normal",
+    verbose_every=0,
+    experiment_name=None,
+    extra_result_fields=None,
+):
+    from .modeling import build_binary_ffnn
+
+    model = build_binary_ffnn(
+        input_dim=X_train.shape[1],
+        hidden_layers=hidden_layers,
+        hidden_activation=hidden_activation,
+        init=init,
+    )
+
+    history = train_binary_model(
+        model=model,
+        X_train=X_train,
+        y_train=y_train,
+        X_val=X_val,
+        y_val=y_val,
+        lr=lr,
+        epochs=epochs,
+        verbose_every=verbose_every,
+    )
+
+    metrics = evaluate_binary_model(model, X_test, y_test)
+
+    result = {
+        "name": experiment_name if experiment_name is not None else f"hidden={list(hidden_layers)}",
+        "hidden_layers": list(hidden_layers),
+        "hidden_activation": hidden_activation,
+        "lr": lr,
+        "epochs": epochs,
+        "train_loss": history["train_loss"],
+        "val_loss": history["val_loss"],
+        "test_loss": metrics["test_loss"],
+        "test_acc": metrics["test_acc"],
+        "weight_grad_stats": collect_weight_grad_stats(model),
+        "model": model,
+    }
+
+    if extra_result_fields:
+        result.update(extra_result_fields)
+
+    return result
