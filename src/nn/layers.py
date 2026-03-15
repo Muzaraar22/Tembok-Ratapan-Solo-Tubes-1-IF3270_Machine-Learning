@@ -4,19 +4,68 @@ from autograd.tensor import Tensor
 
 class Dense:
 
-    def __init__(self, in_features, out_features, init="uniform"):
+    def __init__(
+        self,
+        in_features,
+        out_features,
+        init="uniform",
+        seed=None,
+        uniform_lower=-1.0,
+        uniform_upper=1.0,
+        normal_mean=0.0,
+        normal_var=1.0,
+    ):
+        if normal_var < 0:
+            raise ValueError("normal_var must be non-negative")
 
-        if init == "zero":
-            W = np.zeros((in_features, out_features))
+        if uniform_lower > uniform_upper:
+            raise ValueError("uniform_lower must be less than or equal to uniform_upper")
 
-        elif init == "uniform":
-            W = np.random.uniform(-1, 1, (in_features, out_features))
+        rng = np.random.default_rng(seed)
 
-        elif init == "normal":
-            W = np.random.normal(0, 1, (in_features, out_features))
+        W = self._initialize_array(
+            rng=rng,
+            shape=(in_features, out_features),
+            init=init,
+            uniform_lower=uniform_lower,
+            uniform_upper=uniform_upper,
+            normal_mean=normal_mean,
+            normal_var=normal_var,
+        )
+        b = self._initialize_array(
+            rng=rng,
+            shape=(1, out_features),
+            init=init,
+            uniform_lower=uniform_lower,
+            uniform_upper=uniform_upper,
+            normal_mean=normal_mean,
+            normal_var=normal_var,
+        )
 
         self.W = Tensor(W)
-        self.b = Tensor(np.zeros((1, out_features)))
+        self.b = Tensor(b)
+
+
+    def _initialize_array(
+        self,
+        rng,
+        shape,
+        init,
+        uniform_lower,
+        uniform_upper,
+        normal_mean,
+        normal_var,
+    ):
+        if init == "zero":
+            return np.zeros(shape)
+
+        if init == "uniform":
+            return rng.uniform(uniform_lower, uniform_upper, size=shape)
+
+        if init == "normal":
+            return rng.normal(normal_mean, np.sqrt(normal_var), size=shape)
+
+        raise ValueError(f"Unsupported initialization method: {init}")
 
 
     def forward(self, x):

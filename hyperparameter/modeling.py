@@ -33,16 +33,43 @@ def build_binary_ffnn(
     hidden_layers,
     hidden_activation="relu",
     init="normal",
+    init_seed=None,
+    uniform_lower=-1.0,
+    uniform_upper=1.0,
+    normal_mean=0.0,
+    normal_var=1.0,
 ):
     model = FFNN()
     prev_dim = input_dim
     activation_cls = _activation_by_name(hidden_activation)
 
     for units in hidden_layers:
-        model.add(Dense(prev_dim, int(units), init=init))
+        model.add(
+            Dense(
+                prev_dim,
+                int(units),
+                init=init,
+                seed=init_seed,
+                uniform_lower=uniform_lower,
+                uniform_upper=uniform_upper,
+                normal_mean=normal_mean,
+                normal_var=normal_var,
+            )
+        )
         model.add(activation_cls())
         prev_dim = int(units)
 
-    model.add(Dense(prev_dim, 1, init=init))
+    model.add(
+        Dense(
+            prev_dim,
+            1,
+            init=init,
+            seed=init_seed,
+            uniform_lower=uniform_lower,
+            uniform_upper=uniform_upper,
+            normal_mean=normal_mean,
+            normal_var=normal_var,
+        )
+    )
     model.add(Sigmoid())
     return model
