@@ -31,7 +31,8 @@ class Sigmoid(Layer):
         super().__init__()
 
     def forward(self, x: np.ndarray) -> np.ndarray:
-        self.out = 1 / (1 + np.exp(-x))
+        x_clip = np.clip(x, -500.0, 500.0)
+        self.out = 1 / (1 + np.exp(-x_clip))
         return self.out
 
     def backward(self, d_out: np.ndarray) -> np.ndarray:
