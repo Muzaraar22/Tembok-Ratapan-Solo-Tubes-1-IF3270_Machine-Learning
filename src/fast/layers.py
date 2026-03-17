@@ -39,7 +39,7 @@ class Dense(Layer):
 
         self.input_size = int(input_size)
         self.output_size = int(output_size)
-        self.init = init
+        self.init = str(init).strip().lower()
         self.seed = seed
         self.uniform_lower = float(uniform_lower)
         self.uniform_upper = float(uniform_upper)
@@ -56,6 +56,8 @@ class Dense(Layer):
         self.db = None
 
     def _initialize_array(self, rng, shape):
+        is_bias = len(shape) == 2 and shape[0] == 1
+
         if self.init == "zero":
             return np.zeros(shape)
 
@@ -64,6 +66,20 @@ class Dense(Layer):
 
         if self.init == "normal":
             return rng.normal(self.normal_mean, np.sqrt(self.normal_variance), size=shape)
+
+        if self.init == "xavier":
+            if is_bias:
+                return np.zeros(shape)
+            fan_in, fan_out = shape
+            limit = np.sqrt(6.0 / (fan_in + fan_out))
+            return rng.uniform(-limit, limit, size=shape)
+
+        if self.init == "he":
+            if is_bias:
+                return np.zeros(shape)
+            fan_in = shape[0]
+            std = np.sqrt(2.0 / fan_in)
+            return rng.normal(0.0, std, size=shape)
 
         raise ValueError(f"Unsupported initialization method: {self.init}")
 

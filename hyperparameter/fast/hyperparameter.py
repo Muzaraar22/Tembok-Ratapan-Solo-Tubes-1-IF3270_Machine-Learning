@@ -29,7 +29,7 @@ DEFAULT_WIDTH_CONFIGS = [[16], [32], [64]]
 DEFAULT_DEPTH_CONFIGS = [[64], [64, 64], [64, 64, 64]]
 DEFAULT_ACTIVATIONS = ["relu", "sigmoid", "tanh", "linear"]
 DEFAULT_LEARNING_RATES = [0.001, 0.01, 0.05]
-DEFAULT_WEIGHT_INITS = ["zero", "uniform", "normal"]
+DEFAULT_WEIGHT_INITS = ["zero", "uniform", "normal", "xavier", "he"]
 
 
 def run_model(
