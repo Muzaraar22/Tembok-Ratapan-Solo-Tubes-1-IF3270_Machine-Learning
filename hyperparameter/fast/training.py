@@ -6,7 +6,7 @@ try:
         BinaryCrossEntropy,
         CategoricalCrossEntropy,
     )
-    from src.fast.optimizers import SGD
+    from src.fast.optimizers import SGD, AdamW
 except ModuleNotFoundError:
     import sys
     from pathlib import Path
@@ -20,7 +20,7 @@ except ModuleNotFoundError:
         BinaryCrossEntropy,
         CategoricalCrossEntropy,
     )
-    from fast.optimizers import SGD
+    from fast.optimizers import SGD, AdamW
 
 
 def _build_loss(loss_name):
@@ -34,6 +34,31 @@ def _build_loss(loss_name):
     raise ValueError(f"Unsupported loss_name: {loss_name}")
 
 
+def _build_optimizer(
+    optimizer_name,
+    lr,
+    adamw_beta1=0.9,
+    adamw_beta2=0.999,
+    adamw_eps=1e-8,
+    adamw_weight_decay=0.01,
+):
+    key = str(optimizer_name).strip().lower()
+    if key == "sgd":
+        return SGD(learning_rate=lr), "sgd"
+    if key == "adamw":
+        return (
+            AdamW(
+                learning_rate=lr,
+                beta1=adamw_beta1,
+                beta2=adamw_beta2,
+                eps=adamw_eps,
+                weight_decay=adamw_weight_decay,
+            ),
+            "adamw",
+        )
+    raise ValueError(f"Unsupported optimizer_name: {optimizer_name}")
+
+
 def train_binary_model(
     model,
     X_train,
@@ -45,9 +70,22 @@ def train_binary_model(
     verbose=0,
     every_verbose=1,
     loss_name="mse",
+    optimizer_name="sgd",
+    adamw_beta1=0.9,
+    adamw_beta2=0.999,
+    adamw_eps=1e-8,
+    adamw_weight_decay=0.01,
 ):
     loss_fn, loss_name_norm = _build_loss(loss_name)
-    model.compile(loss=loss_fn, optimizer=SGD(learning_rate=lr))
+    optimizer, optimizer_name_norm = _build_optimizer(
+        optimizer_name=optimizer_name,
+        lr=lr,
+        adamw_beta1=adamw_beta1,
+        adamw_beta2=adamw_beta2,
+        adamw_eps=adamw_eps,
+        adamw_weight_decay=adamw_weight_decay,
+    )
+    model.compile(loss=loss_fn, optimizer=optimizer)
 
     return model.fit(
         np.asarray(X_train, dtype=float),
@@ -57,7 +95,7 @@ def train_binary_model(
         y_val=np.asarray(y_val, dtype=float),
         verbose=verbose,
         every_verbose=every_verbose,
-    ), loss_name_norm
+    ), loss_name_norm, optimizer_name_norm
 
 
 def evaluate_binary_model(model, X_test, y_test, threshold=0.5, loss_name="mse"):
@@ -123,6 +161,11 @@ def run_model_experiment(
     verbose=0,
     every_verbose=1,
     loss_name="mse",
+    optimizer_name="sgd",
+    adamw_beta1=0.9,
+    adamw_beta2=0.999,
+    adamw_eps=1e-8,
+    adamw_weight_decay=0.01,
     experiment_name=None,
     extra_result_fields=None,
 ):
@@ -142,7 +185,7 @@ def run_model_experiment(
         l2=l2,
     )
 
-    history, loss_name_norm = train_binary_model(
+    history, loss_name_norm, optimizer_name_norm = train_binary_model(
         model=model,
         X_train=X_train,
         y_train=y_train,
@@ -153,6 +196,11 @@ def run_model_experiment(
         verbose=verbose,
         every_verbose=every_verbose,
         loss_name=loss_name,
+        optimizer_name=optimizer_name,
+        adamw_beta1=adamw_beta1,
+        adamw_beta2=adamw_beta2,
+        adamw_eps=adamw_eps,
+        adamw_weight_decay=adamw_weight_decay,
     )
 
     metrics = evaluate_binary_model(model, X_test, y_test, loss_name=loss_name_norm)
@@ -172,6 +220,7 @@ def run_model_experiment(
         "l1": l1,
         "l2": l2,
         "loss_name": loss_name_norm,
+        "optimizer_name": optimizer_name_norm,
         "train_loss": history["train_loss"],
         "val_loss": history["val_loss"],
         "test_loss": metrics["test_loss"],

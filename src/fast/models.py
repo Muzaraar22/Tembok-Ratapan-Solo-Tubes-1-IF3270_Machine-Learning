@@ -4,7 +4,7 @@ import pickle
 from .layers import Dense
 from .activations import Linear, ReLU, Sigmoid, Tanh, Softmax
 from .losses import MeanSquaredError, BinaryCrossEntropy, CategoricalCrossEntropy
-from .optimizers import SGD
+from .optimizers import SGD, AdamW
 
 class Sequential:
     def __init__(self):
@@ -15,9 +15,9 @@ class Sequential:
     def add(self, layer):
         self.layers.append(layer)
         
-    def compile(self, loss, optimizer):
+    def compile(self, loss, optimizer=None):
         self.loss_func = loss
-        self.optimizer = optimizer
+        self.optimizer = SGD() if optimizer is None else optimizer
         
     def forward(self, x: np.ndarray) -> np.ndarray:
         for layer in self.layers:
@@ -155,13 +155,20 @@ class Sequential:
         return distributions
 
     def save(self, filepath):
+        optimizer_info = None
+        if self.optimizer is not None:
+            if hasattr(self.optimizer, "get_config"):
+                optimizer_info = self.optimizer.get_config()
+            else:
+                optimizer_info = {
+                    "name": self.optimizer.__class__.__name__,
+                    "learning_rate": getattr(self.optimizer, "learning_rate", None),
+                }
+
         payload = {
             "layers": [],
             "loss": self.loss_func.__class__.__name__ if self.loss_func is not None else None,
-            "optimizer": {
-                "name": self.optimizer.__class__.__name__ if self.optimizer is not None else None,
-                "learning_rate": getattr(self.optimizer, "learning_rate", None),
-            },
+            "optimizer": optimizer_info,
         }
 
         for layer in self.layers:
@@ -218,5 +225,13 @@ class Sequential:
 
         if opt_info.get("name") == "SGD":
             model.optimizer = SGD(learning_rate=opt_info.get("learning_rate", 0.01))
+        elif opt_info.get("name") == "AdamW":
+            model.optimizer = AdamW(
+                learning_rate=opt_info.get("learning_rate", 0.001),
+                beta1=opt_info.get("beta1", 0.9),
+                beta2=opt_info.get("beta2", 0.999),
+                eps=opt_info.get("eps", 1e-8),
+                weight_decay=opt_info.get("weight_decay", 0.01),
+            )
 
         return model
