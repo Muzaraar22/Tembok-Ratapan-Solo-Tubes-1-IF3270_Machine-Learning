@@ -1,5 +1,7 @@
 # Tembok Ratapan Solo - Tubes 1 IF3270 Machine Learning
 
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+
 ## Overview
 Tugas Besar I pada kuliah IF3270 Pembelajaran Mesin agar peserta kuliah mendapatkan wawasan tentang bagaimana cara mengimplementasikan Feedforward Neural Network (FFNN). Pada tugas ini, peserta kuliah ditugaskan untuk mengimplementasikan FFNN from scratch.
 
@@ -50,26 +52,75 @@ Proyek ini berisi dua pendekatan implementasi:
 	`-- xor_micrograd.py
 ```
 
-## Requirements
-1. Python 3.10 atau lebih baru.
-2. Pip (Python package manager).
-3. Dependensi Python pada `requirements.txt`.
+## Instalasi & Setup Environment
+Pastikan Anda memiliki Python 3.10 atau lebih baru dan `pip` terinstall. Sangat disarankan untuk menggunakan **Virtual Environment (`venv`)** agar dependensi proyek ini terisolasi dengan baik.
 
-Install dependensi:
+1. **Buat Virtual Environment:**
+   Buka terminal di direktori *root* proyek ini, lalu jalankan:
+   ```bash
+   python -m venv venv
+   ```
 
-```bash
-pip install -r requirements.txt
-```
+2. **Aktivasi Virtual Environment:**
+   * **Windows:**
+     ```bash
+     venv\Scripts\activate
+     ```
+   * **Mac/Linux:**
+     ```bash
+     source venv/bin/activate
+     ```
+   *(Jika berhasil, akan muncul tulisan `(venv)` di awal baris terminal Anda).*
 
-Catatan:
-Notebook eksperimen memakai `pandas` dan `matplotlib`. Jika belum tersedia di environment, install manual:
+3. **Install Dependensi:**
+   Setelah `venv` aktif, install semua *library* yang dibutuhkan:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
+**Catatan Tambahan:**
+Notebook eksperimen memakai `pandas` dan `matplotlib`. Jika belum tersedia di dalam `requirements.txt`, Anda dapat menginstallnya secara manual di dalam `venv`:
 ```bash
 pip install pandas matplotlib
 ```
 
-## How to Run
-### 1. Menjalankan test sederhana (XOR)
+## How to Use and Run
+
+### 1. Cara Penggunaan (API Usage)
+Framework ini dirancang dengan struktur Object-Oriented yang mirip dengan Keras/TensorFlow. Berikut adalah contoh sintaks dasar untuk membangun, melakukan kompilasi, dan melatih model menggunakan implementasi `fast`:
+
+```
+import numpy as np
+from src.fast.models import Sequential
+from src.fast.layers import Dense
+from src.fast.activations import ReLU, Sigmoid
+from src.fast.losses import MeanSquaredError
+from src.fast.optimizers import SGD
+
+# 1. Inisialisasi Model
+model = Sequential()
+
+# 2. Tambahkan Layer (Architecture Builder)
+model.add(Dense(input_size=2, output_size=4))
+model.add(ReLU())
+model.add(Dense(input_size=4, output_size=1))
+model.add(Sigmoid())
+
+# 3. Compile Model (Tentukan Loss & Optimizer)
+model.compile(
+    loss=MeanSquaredError(), 
+    optimizer=SGD(learning_rate=0.1)
+)
+
+# 4. Training Loop
+# X_train shape: (batch_size, input_features)
+# y_train shape: (batch_size, output_features)
+model.fit(X_train, y_train, epochs=1000)
+
+# 5. Prediksi / Forward Pass
+predictions = model.forward(X_test)
+```
+### 2. Menjalankan test sederhana (XOR)
 Jalankan implementasi `fast`:
 
 ```bash
@@ -82,7 +133,7 @@ Jalankan implementasi `micrograd`:
 python test/xor_micrograd.py
 ```
 
-### 2. Menjalankan notebook eksperimen
+### 3. Menjalankan notebook eksperimen
 1. Buka folder project di VS Code.
 2. Buka salah satu notebook di `notebooks/fast/`.
 3. Pilih kernel Python yang sesuai.
