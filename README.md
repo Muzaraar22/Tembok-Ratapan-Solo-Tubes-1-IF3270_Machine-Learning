@@ -15,6 +15,8 @@ Proyek ini berisi dua pendekatan implementasi:
 |-- requirements.txt
 |-- data/
 |   `-- datasetml_2026.csv
+|-- docs/
+|   `-- IF3270_Tubes 1_TembokRatapanSolo.pdf
 |-- hyperparameter/
 |   `-- fast/
 |       |-- data.py
