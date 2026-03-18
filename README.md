@@ -96,6 +96,41 @@ Notebook yang tersedia antara lain:
 5. `notebooks/fast/uji_weight_init.ipynb`
 6. `notebooks/fast/uji_width_depth.ipynb`
 
+### 3. Cara Penggunaan (API Usage)
+Framework ini dirancang dengan struktur Object-Oriented yang mirip dengan Keras/TensorFlow. Berikut adalah contoh sintaks dasar untuk membangun, melakukan kompilasi, dan melatih model menggunakan implementasi `fast`:
+
+```
+import numpy as np
+from src.fast.models import Sequential
+from src.fast.layers import Dense
+from src.fast.activations import ReLU, Sigmoid
+from src.fast.losses import MeanSquaredError
+from src.fast.optimizers import SGD
+
+# 1. Inisialisasi Model
+model = Sequential()
+
+# 2. Tambahkan Layer (Architecture Builder)
+model.add(Dense(input_size=2, output_size=4))
+model.add(ReLU())
+model.add(Dense(input_size=4, output_size=1))
+model.add(Sigmoid())
+
+# 3. Compile Model (Tentukan Loss & Optimizer)
+model.compile(
+    loss=MeanSquaredError(), 
+    optimizer=SGD(learning_rate=0.1)
+)
+
+# 4. Training Loop
+# X_train shape: (batch_size, input_features)
+# y_train shape: (batch_size, output_features)
+model.fit(X_train, y_train, epochs=1000)
+
+# 5. Prediksi / Forward Pass
+predictions = model.forward(X_test)
+```
+
 ## Informasi Mahasiswa
 1. 13523067 - Benedict Presley
 2. 13523086 - Bob Kunanda
