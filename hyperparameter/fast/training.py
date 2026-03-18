@@ -233,3 +233,51 @@ def run_model_experiment(
         result.update(extra_result_fields)
 
     return result
+
+
+def plot_dense_distribution_grid(runs, distribution_type, experiment_title, max_layers=4, bins=40):
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        raise ImportError("matplotlib is required for plotting. Install with: pip install matplotlib")
+    
+    getter_name = "get_weight_distributions" if distribution_type == "weight" else "get_gradient_distributions"
+    value_key = "W" if distribution_type == "weight" else "dW"
+    x_label = "Weight Value" if distribution_type == "weight" else "Gradient Value"
+    title_label = "Weight" if distribution_type == "weight" else "Gradient"
+
+    available_layers = [
+        len(getattr(result["model"], getter_name)())
+        for _, result in runs
+    ]
+    num_layers = min(max_layers, max(available_layers, default=0))
+
+    if num_layers == 0:
+        print("Tidak ada layer Dense yang bisa divisualisasikan.")
+        return
+
+    ncols = 2
+    nrows = (num_layers + ncols - 1) // ncols
+    fig, axes = plt.subplots(nrows, ncols, figsize=(14, 4 * nrows), squeeze=False)
+    axes = axes.flatten()
+
+    for layer_idx in range(num_layers):
+        ax = axes[layer_idx]
+        for label, result in runs:
+            distributions = getattr(result["model"], getter_name)()
+            if layer_idx not in distributions:
+                continue
+            ax.hist(distributions[layer_idx][value_key], bins=bins, alpha=0.35, label=label)
+
+        ax.set_title(f"Dense Layer {layer_idx + 1}")
+        ax.set_xlabel(x_label)
+        ax.set_ylabel("Frequency")
+        ax.grid(alpha=0.25)
+        ax.legend(fontsize=8)
+
+    for ax in axes[num_layers:]:
+        ax.axis("off")
+
+    fig.suptitle(f"{title_label} Distribution - {experiment_title} (4 Dense Layer Pertama)", fontsize=14)
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    plt.show()

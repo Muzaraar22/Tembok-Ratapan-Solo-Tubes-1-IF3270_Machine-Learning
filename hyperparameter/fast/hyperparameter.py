@@ -1,5 +1,5 @@
 from .data import load_and_split_binary_classification
-from .training import run_model_experiment
+from .training import run_model_experiment, plot_dense_distribution_grid
 
 
 DEFAULT_SINGLE_MODEL = {
