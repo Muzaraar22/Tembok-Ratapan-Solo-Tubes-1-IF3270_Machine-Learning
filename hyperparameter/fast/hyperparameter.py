@@ -5,6 +5,7 @@ from .training import run_model_experiment, plot_dense_distribution_grid
 DEFAULT_SINGLE_MODEL = {
     "hidden_layers": (64, 64, 64),
     "hidden_activation": "relu",
+    "batch_size": None,
     "lr": 0.01,
     "epochs": 150,
     "init": "normal",
@@ -41,6 +42,7 @@ def run_model(
     y_test,
     hidden_layers=(64, 64, 64),
     hidden_activation="relu",
+    batch_size=None,
     lr=0.01,
     epochs=150,
     init="normal",
@@ -75,6 +77,7 @@ def run_model(
         y_test=y_test,
         hidden_layers=hidden_layers,
         hidden_activation=hidden_activation,
+        batch_size=batch_size,
         lr=lr,
         epochs=epochs,
         init=init,

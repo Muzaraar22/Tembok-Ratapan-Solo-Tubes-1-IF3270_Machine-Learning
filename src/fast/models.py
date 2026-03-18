@@ -73,6 +73,7 @@ class Sequential:
         X: np.ndarray,
         y: np.ndarray,
         epochs: int = 100,
+        batch_size: int | None = None,
         X_val: np.ndarray | None = None,
         y_val: np.ndarray | None = None,
         verbose: int = 0,
@@ -90,6 +91,17 @@ class Sequential:
         if every_verbose <= 0:
             raise ValueError("every_verbose must be positive")
 
+        if X.shape[0] != y.shape[0]:
+            raise ValueError("X and y must have the same number of samples")
+
+        n_samples = int(X.shape[0])
+        if batch_size is None:
+            effective_batch_size = n_samples
+        else:
+            if int(batch_size) <= 0:
+                raise ValueError("batch_size must be positive")
+            effective_batch_size = min(int(batch_size), n_samples)
+
         history = {
             "train_loss": [],
             "val_loss": [],
@@ -100,7 +112,26 @@ class Sequential:
         }
             
         for epoch in range(epochs):
-            train_total, train_data, train_reg = self._run_train_step(X, y)
+            total_loss_sum = 0.0
+            data_loss_sum = 0.0
+            reg_loss_sum = 0.0
+
+            for start in range(0, n_samples, effective_batch_size):
+                end = min(start + effective_batch_size, n_samples)
+                X_batch = X[start:end]
+                y_batch = y[start:end]
+
+                batch_total, batch_data, batch_reg = self._run_train_step(X_batch, y_batch)
+                batch_n = end - start
+
+                total_loss_sum += batch_total * batch_n
+                data_loss_sum += batch_data * batch_n
+                reg_loss_sum += batch_reg * batch_n
+
+            train_total = total_loss_sum / n_samples
+            train_data = data_loss_sum / n_samples
+            train_reg = reg_loss_sum / n_samples
+
             history["train_loss"].append(train_total)
             history["train_data_loss"].append(train_data)
             history["train_reg_loss"].append(train_reg)
